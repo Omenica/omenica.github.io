@@ -49,6 +49,20 @@ figcaption{font:13px/1.45 system-ui,sans-serif;color:var(--soft);margin-top:.45r
 .ask p{margin:.3rem 0}
 .ask .who{font:13px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#e3d6ad}
 .ask .what{font-size:1.35rem;line-height:1.45}
+.slogan{margin:0;padding:.7rem 1rem;text-align:center;font-size:1.3rem;font-style:italic;color:var(--accent);background:#fff;border-bottom:1px solid var(--line)}
+.appeal{background:linear-gradient(160deg,#7d2230,#9b2c3a);color:#fff;border-radius:6px;padding:1.4rem 1.6rem;margin:1.6rem 0;text-align:center}
+.appeal p{margin:.5rem 0}
+.appeal .big{font-size:1.4rem;line-height:1.4}
+.cta.light{background:#fff;color:var(--crimson)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.6rem 0;padding:0;list-style:none}
+.chips li{border:2px solid var(--c,var(--gold));color:var(--c,var(--gold));border-radius:6px;padding:.45rem .9rem;font-size:1.15rem;font-style:italic;background:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:1.4rem 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.pair>div{padding:1rem 1.1rem}
+.pair .d{background:#f6ecec;border-right:1px solid var(--line)}
+.pair h3{margin:0 0 .3rem;font:600 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pair .d h3{color:var(--crimson)}.pair .o h3{color:var(--green)}
+.pair p{margin:.4rem 0}
+.pair .say{grid-column:1/-1;text-align:center;font-size:1.25rem;font-style:italic;color:var(--navy);background:var(--cream);border-top:1px solid var(--line);padding:.6rem 1rem}
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem;margin:1.2rem 0 2rem;padding:0;list-style:none}
 .doors a{display:block;height:100%;border:1px solid var(--line);border-left:5px solid var(--teal);background:#fff;padding:.7rem .9rem;text-decoration:none;border-radius:4px}
 .doors a:hover{border-color:var(--gold)}
@@ -76,4 +90,4 @@ p.key strong{color:var(--accent)}
 .sig{text-align:right;font-style:italic}
 footer{border-top:1px solid var(--line);font:14px/1.6 system-ui,sans-serif;color:var(--soft);text-align:center;padding:1.4rem 1.5rem 2.2rem}
 footer p{margin:.2rem 0}
-@media(max-width:760px){.hero,.three{grid-template-columns:1fr}header.big h1{font-size:2.4rem;margin-top:1.6rem}body{font-size:17px}.members{columns:1}}
+@media(max-width:760px){.hero,.three,.pair{grid-template-columns:1fr}.pair .d{border-right:0;border-bottom:1px solid var(--line)}header.big h1{font-size:2.4rem;margin-top:1.6rem}body{font-size:17px}.members{columns:1}}
