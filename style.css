@@ -57,6 +57,14 @@ figcaption{font:13px/1.45 system-ui,sans-serif;color:var(--soft);margin-top:.45r
 .news li:first-child{border-top:0}
 .news time{font-weight:700;color:var(--navy);font-size:.92rem}
 @media(max-width:560px){.news li{grid-template-columns:1fr;gap:.1rem}}
+.wish{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.6rem;align-items:start;margin:2.2rem 0;padding-top:2rem;border-top:1px solid var(--line)}
+.wish figure{margin:0}.wish img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 6px 22px rgba(20,32,74,.18)}
+.wish h2{border:0;margin:0 0 .5rem;color:var(--teal);font-size:1.7rem}
+.wq p{font-size:1.14rem;line-height:1.6;margin:.5rem 0}
+.wish details{margin:.9rem 0;font-size:.98rem}.wish summary{cursor:pointer;color:var(--accent)}.wro p{font-style:italic;margin:.5rem 0}
+.wabout{background:#fff;border-left:4px solid var(--gold);padding:.6rem .9rem;font-size:.98rem;margin-top:.9rem}
+.wabout h3{margin:0 0 .3rem;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.wabout p{margin:.4rem 0}
+@media(max-width:760px){.wish{grid-template-columns:1fr}}
 .appeal{background:linear-gradient(160deg,#7d2230,#9b2c3a);color:#fff;border-radius:6px;padding:1.4rem 1.6rem;margin:1.6rem 0;text-align:center}
 .appeal p{margin:.5rem 0}
 .appeal .big{font-size:1.4rem;line-height:1.4}
