@@ -50,6 +50,13 @@ figcaption{font:13px/1.45 system-ui,sans-serif;color:var(--soft);margin-top:.45r
 .ask .who{font:13px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#e3d6ad}
 .ask .what{font-size:1.35rem;line-height:1.45}
 .slogan{margin:0;padding:.7rem 1rem;text-align:center;font-size:1.3rem;font-style:italic;color:var(--accent);background:#fff;border-bottom:1px solid var(--line)}
+.news{background:#fff;border:1px solid #e4dcc8;border-left:6px solid var(--teal);border-radius:6px;padding:1rem 1.4rem;margin:1.6rem 0}
+.news h2{margin:.1rem 0 .6rem;font-size:1.15rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.news ul{list-style:none;margin:0;padding:0}
+.news li{display:grid;grid-template-columns:9.5rem 1fr;gap:.9rem;padding:.55rem 0;border-top:1px solid #efe8d6}
+.news li:first-child{border-top:0}
+.news time{font-weight:700;color:var(--navy);font-size:.92rem}
+@media(max-width:560px){.news li{grid-template-columns:1fr;gap:.1rem}}
 .appeal{background:linear-gradient(160deg,#7d2230,#9b2c3a);color:#fff;border-radius:6px;padding:1.4rem 1.6rem;margin:1.6rem 0;text-align:center}
 .appeal p{margin:.5rem 0}
 .appeal .big{font-size:1.4rem;line-height:1.4}
