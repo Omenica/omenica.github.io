@@ -132,3 +132,13 @@ footer p{margin:.2rem 0}
 /* ---- refactor: section submenu ---- */
 .pills.sub{background:#fff;border-bottom:1px solid var(--line);padding:.4rem 1rem;font-size:14px}
 .pills.sub a{margin:.12rem .15rem;padding:.25rem .7rem}
+
+/* ---- landing: song card ---- */
+.song{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1.2rem;align-items:center;background:#fff;border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:6px;padding:1rem 1.2rem;margin:1.6rem 0}
+.song img{width:100%;height:auto;border-radius:4px;display:block}
+.song h2{border:0;margin:0;font-size:1.45rem;color:var(--navy)}
+.song .kind{font:12px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 .15rem}
+.song .by{font-style:italic;font-size:.95rem;margin:.1rem 0 .6rem;color:var(--soft)}
+.song audio{width:100%}
+.song .more{font:14px system-ui,sans-serif;margin:.5rem 0 0}
+@media(max-width:560px){.song{grid-template-columns:1fr}.song img{max-width:10rem}}
