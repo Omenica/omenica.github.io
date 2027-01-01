@@ -3,7 +3,7 @@
   var nodes=[].slice.call(document.querySelectorAll('[data-include]'));
   await Promise.all(nodes.map(function(n){
     var u=new URL(n.getAttribute('data-include'), location.href);
-    return fetch(u).then(function(r){return r.ok?r.text():"";}).then(function(t){ if(t) n.innerHTML=t; }).catch(function(){});
+    return fetch(u,{cache:"no-cache"}).then(function(r){return r.ok?r.text():"";}).then(function(t){ if(t) n.innerHTML=t; }).catch(function(){});
   }));
   // language selector: mark current, set summary label
   var lang=(document.documentElement.getAttribute('lang')||'en').slice(0,2);
