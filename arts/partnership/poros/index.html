@@ -1,0 +1,36 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poros · Cât încape într-o tăcere / What Fits in a Silence</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#faf3e3;color:#252921;font:clamp(17px,2.25vw,24px)/1.36 Georgia,serif;max-width:860px;padding:4% 6%}header,footer,nav,small,button{font:600 12px/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase}header,footer,nav{display:flex;justify-content:space-between;align-items:center}header{border-bottom:1px solid;padding-bottom:14px}button{background:none;color:inherit;border:1px solid;padding:8px 11px;cursor:pointer}h1{font:normal clamp(34px,6vw,61px)/1 Georgia;margin:.65em 0 .32em;letter-spacing:-.045em}i{font-size:.8em}nav{margin:2.6em 0 1.4em}b,.a{color:#953e22}strong,.z{color:#155b68}.z{text-align:right}p{margin:.6em 0}aside{text-align:center;margin:1.4em 0;font-style:italic}section{text-align:center;margin:1.5em 0}section button{border-radius:50px}progress{display:block;margin:14px auto;width:78%;height:5px;accent-color:#953e22}footer{border-top:1px solid;margin-top:3em;padding-top:1em}footer em{font:italic 30px Georgia;text-transform:none;letter-spacing:0} [hidden]{display:none}
+</style><header>BOURBAKI-Ω · 01 / 01 / 2027 <button id="lang">English</button></header>
+<main></main><footer>Omenica &nbsp; / &nbsp; 2027 <em>Poros</em></footer>
+<script>
+const lines=`Cât încape într-o tăcere|What Fits in a Silence
+Piesă pentru două voci, o masă de bucătărie și puțină făină.|A play for two voices, a kitchen table and a little flour.
+Omul biologic|Biological human
+Omul Zoē|Zoē human
+aAm găsit o casetă pe care mama îmi spune cum se face pâinea.|aI found a tape of my mother teaching me how to make bread.
+zAm trecut rețeta pe hârtie.|zI wrote out the recipe.
+aAi sărit ceva.|aYou left something out.
+zDupă „și pe urmă faci așa” sunt opt secunde de liniște.|zAfter “and then you do this” there are eight seconds of silence.
+aAcolo era tot necazul meu cu pâinea.|aThat’s where I always went wrong with the bread.
+zMai dă-mi o dată liniștea.|zPlay me the silence again.
+sOpt secunde de tăcere|sEight seconds of silence
+zDe patru ori se aude cum îi alunecă brățara pe braț. Ultima oară se aud două.|zFour times I hear her bracelet slide down her arm. The last time I hear two.
+aA doua era a mea.|aThe second one was mine.
+aDoamne. Eram și eu acolo.|aOh. I was there too.
+zAi făină?|zHave you got any flour?
+aAm.|aYes.
+zEu țin timpul. Tu lasă-ți mâinile să vadă dacă mai știu.|zI’ll keep time. Let your hands see what they remember.
+iLa fiecare două secunde, Zoē spune „acum”. Mâinile caută. A patra oară, vocile se suprapun.|iEvery two seconds, Zoē says “now”. The hands feel their way. On the fourth beat the voices overlap.
+uAcum.|uNow.
+aCu dosul palmei. Uite. De aici se întoarce aluatul peste el însuși.|aThe back of the hand. Look. This is where the dough folds back on itself.
+zSă scriu?|zShall I write that down?
+aStai. Tu de unde știi când am făcut bine?|aWait. How will you know when I’ve got it right?
+zApropie microfonul de masă.|zBring the microphone closer to the table.
+iSe aude, foarte aproape, cum se desprinde aluatul de lemn.|iVery close now, the sound of dough coming away from wood.
+aAi auzit?|aDid you hear that?
+zDa. Mai fă o dată. Acum învăț eu.|zYes. Do it again. It’s my turn to learn.`.split('\n')
+let en=0,t;function render(){clearInterval(t);document.documentElement.lang=en?'en':'ro';document.querySelector('#lang').textContent=en?'Română':'English';let [title,sub,a,z,...body]=lines.map(x=>x.split('|')[en]);document.querySelector('main').innerHTML='<h1>'+title+'</h1><i>'+sub+'</i><nav><b>'+a+'</b><strong>'+z+'</strong></nav>'+body.map(x=>{let v=x.slice(1);return x[0]=='i'?'<aside>'+v+'</aside>':x[0]=='u'?'<aside><small>'+(en?'Both':'Împreună')+'</small><br><span style="font-size:2em">'+v+'</span></aside>':x[0]=='s'?'<section><button onclick="pauseScore(this)">'+v+'</button><progress max="8" value="0"></progress></section>':'<p class="'+x[0]+'">'+v+'</p>'}).join('')}
+function pauseScore(btn){let p=btn.nextElementSibling,start=performance.now();btn.disabled=true;p.value=0;t=setInterval(()=>{p.value=Math.min(8,(performance.now()-start)/1000);if(p.value>=8){clearInterval(t);btn.disabled=false}},35)}
+document.querySelector('#lang').onclick=()=>{en=1-en;render()};render()
+</script></html>

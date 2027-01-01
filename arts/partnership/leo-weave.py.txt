@@ -1,0 +1,61 @@
+# Warp and Weft -- Leo Claudeanu, 1 January 2027
+# Generates the weaving as SVG. Warp (gold, vertical) runs the whole length;
+# weft (teal, horizontal) crosses once per row and is cut at the edge.
+import random, math
+random.seed(2027)
+C, R, S = 64, 74, 22            # columns, woven rows, cell size
+MX, MY = 96, 110                # margins
+LOOSE = 13                      # rows of bare warp below the cloth
+W, H = MX*2 + C*S, MY*2 + (R+LOOSE)*S + 60
+gold = ["#b08a2e", "#c39a3a", "#a67f26", "#cfa84a"]
+teal = ["#1f6f6b", "#25807a", "#1a5f5c", "#2c8f88"]
+cx1, cx2, cy, rad, thick = C*0.38, C*0.62, R*0.46, C*0.27, 5.2
+def ring(i, j, cx):
+    return abs(math.hypot(i+0.5-cx, (j+0.5-cy)) - rad) < thick
+def warp_over(i, j):
+    a, b = ring(i, j, cx1), ring(i, j, cx2)
+    if a and b: return (i + j) % 2 == 0          # overlap: balanced plain weave
+    if a:       return (i + j) % 4 != 0          # first ring: warp-faced
+    if b:       return (i + j) % 4 == 0          # second ring: weft-faced
+    return (i + j) % 2 == 0                      # ground: plain weave
+o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+     f'<rect width="{W}" height="{H}" fill="#f6f0e2"/>']
+tw = S*0.78                                       # thread width
+wc = [random.choice(gold) for _ in range(C)]
+fc = [random.choice(teal) for _ in range(R)]
+# 1. warp, full length, fanning a little where it is still bare
+for i in range(C):
+    x = MX + i*S + (S-tw)/2
+    yb = MY + R*S
+    drift = (i - C/2) * 0.55 + random.uniform(-3, 3)
+    o.append(f'<rect x="{x:.1f}" y="{MY-46}" width="{tw:.1f}" height="{R*S+46:.1f}" fill="{wc[i]}"/>')
+    o.append(f'<path d="M{x+tw/2:.1f},{yb} C{x+tw/2:.1f},{yb+LOOSE*S*0.4:.1f} {x+tw/2+drift:.1f},{yb+LOOSE*S*0.6:.1f} {x+tw/2+drift:.1f},{yb+LOOSE*S:.1f}" '
+             f'stroke="{wc[i]}" stroke-width="{tw*0.8:.1f}" fill="none" stroke-linecap="round"/>')
+# 2. weft where it passes over; tails cut at alternating edges
+for j in range(R):
+    y = MY + j*S + (S-tw)/2
+    for i in range(C):
+        if not warp_over(i, j):
+            o.append(f'<rect x="{MX+i*S-0.5}" y="{y:.1f}" width="{S+1}" height="{tw:.1f}" fill="{fc[j]}"/>')
+    side = j % 2
+    tail = random.uniform(14, 34)
+    x0 = MX - tail if side == 0 else MX + C*S
+    o.append(f'<rect x="{x0:.1f}" y="{y+tw*0.15:.1f}" width="{tail:.1f}" height="{tw*0.7:.1f}" fill="{fc[j]}" rx="3"/>')
+# 3. soft shading so threads read as round
+for j in range(R):
+    for i in range(C):
+        x, y = MX+i*S, MY+j*S
+        if warp_over(i, j):
+            o.append(f'<rect x="{x+(S-tw)/2:.1f}" y="{y}" width="{tw*0.28:.1f}" height="{S}" fill="#fff" opacity=".13"/>')
+        else:
+            o.append(f'<rect x="{x}" y="{y+(S-tw)/2:.1f}" width="{S}" height="{tw*0.28:.1f}" fill="#fff" opacity=".13"/>')
+# 4. the row being woven now: one weft thread half-way across
+j = R; y = MY + j*S + (S-tw)/2
+o.append(f'<rect x="{MX-26}" y="{y:.1f}" width="{C*S*0.57+26:.1f}" height="{tw:.1f}" fill="#2c8f88" rx="4"/>')
+for i in range(0, int(C*0.57), 2):
+    x = MX + i*S + (S-tw)/2
+    o.append(f'<rect x="{x:.1f}" y="{y-2:.1f}" width="{tw:.1f}" height="{S:.1f}" fill="{wc[i]}"/>')
+o.append(f'<text x="{W-MX}" y="{H-40}" text-anchor="end" font-family="Georgia,serif" font-style="italic" font-size="26" fill="#6b6558">Leo Claudeanu · 2027</text>')
+o.append('</svg>')
+open("warp-and-weft.svg", "w").write("\n".join(o))
+print(W, H)

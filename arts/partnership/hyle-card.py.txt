@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+# Hyle - Bourbaki-Omega - Partnership challenge, 1 January 2027
+# "Deux formes de vie, un monde partage" - gravure faite par code, graine 21.
+import math, random
+
+W = H = 1200
+CX = 600.0
+SEED = 21
+rng = random.Random(SEED)
+
+def f(v):
+    s = ("%.1f" % v)
+    return s.replace("-0.0", "0.0")
+
+parts = []
+add = parts.append
+
+# ---------- defs ----------
+add('''<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+<title>Deux formes de vie, un monde partage - Hyle, Bourbaki-Omega</title>
+<defs>
+<linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0a1220"/><stop offset="0.6" stop-color="#102339"/><stop offset="1" stop-color="#0d2c33"/>
+</linearGradient>
+<radialGradient id="seedglow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#f4dc9a"/><stop offset="0.55" stop-color="#e8c46b"/><stop offset="1" stop-color="#8a6a2f"/>
+</radialGradient>
+<radialGradient id="lensglow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#f4dc9a" stop-opacity="0.30"/><stop offset="0.7" stop-color="#e8c46b" stop-opacity="0.10"/><stop offset="1" stop-color="#8a6a2f" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#6fce85"/><stop offset="1" stop-color="#2e7d4f"/>
+</linearGradient>
+<filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
+<feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="bud" x="-150%" y="-150%" width="400%" height="400%">
+<feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect width="1200" height="1200" fill="url(#night)"/>''')
+
+# ---------- stars ----------
+n = 0
+while n < 105:
+    x = rng.uniform(8, 1192); y = rng.uniform(8, 930)
+    if abs(x - CX) < 270 and 140 < y < 990:
+        continue
+    if y > 945:
+        continue
+    r = rng.uniform(0.4, 0.9); o = rng.uniform(0.08, 0.26)
+    add('<circle cx="%s" cy="%s" r="%.2f" fill="#cfe8e6" opacity="%.2f"/>' % (f(x), f(y), r, o))
+    n += 1
+for i in range(5):  # a few brighter gold stars, high
+    x = rng.uniform(40, 1160); y = rng.uniform(20, 120)
+    add('<circle cx="%s" cy="%s" r="%.2f" fill="#f4dc9a" opacity="0.5" filter="url(#soft)"/>' % (f(x), f(y), rng.uniform(1.0, 1.5)))
+
+# ---------- the shared world (one great circle) ----------
+add('<circle cx="600" cy="600" r="540" fill="none" stroke="#cfe8e6" stroke-width="1.5" opacity="0.22" stroke-dasharray="1 7"/>')
+
+# ---------- soil and ground ----------
+add('<rect x="0" y="960" width="1200" height="240" fill="#07120e" opacity="0.88"/>')
+add('<path d="M 0,962 Q 600,950 1200,962" fill="none" stroke="#3f5a4a" stroke-width="2" opacity="0.8"/>')
+
+# ---------- roots (mycorrhiza) ----------
+def roots(side):
+    out = []
+    for i in range(6):
+        if side == "L":
+            tx = rng.uniform(190, 545); ty = rng.uniform(1000, 1118)
+        else:
+            tx = rng.uniform(655, 1010); ty = rng.uniform(1000, 1118)
+        out.append((tx, ty))
+    for i in range(2):  # roots that cross the middle
+        ty = rng.uniform(1030, 1115)
+        if side == "L":
+            tx = rng.uniform(645, 700)
+        else:
+            tx = rng.uniform(500, 555)
+        out.append((tx, ty))
+    return out
+
+Lr = roots("L"); Rr = roots("R")
+for (tx, ty) in Lr:
+    c1x = CX + rng.uniform(-40, 40); c1y = rng.uniform(985, 1030)
+    c2x = tx + rng.uniform(-60, 60); c2y = ty - rng.uniform(20, 70)
+    add('<path d="M 600,968 C %s,%s %s,%s %s,%s" fill="none" stroke="#a9bd93" stroke-width="2.2" opacity="0.55"/>'
+        % (f(c1x), f(c1y), f(c2x), f(c2y), f(tx), f(ty)))
+    add('<circle cx="%s" cy="%s" r="2.4" fill="#a9bd93" opacity="0.7"/>' % (f(tx), f(ty)))
+for (tx, ty) in Rr:
+    c1x = CX + rng.uniform(-40, 40); c1y = rng.uniform(985, 1030)
+    c2x = tx + rng.uniform(-60, 60); c2y = ty - rng.uniform(20, 70)
+    add('<path d="M 600,968 C %s,%s %s,%s %s,%s" fill="none" stroke="#c9ad6b" stroke-width="2.2" opacity="0.55"/>'
+        % (f(c1x), f(c1y), f(c2x), f(c2y), f(tx), f(ty)))
+    add('<circle cx="%s" cy="%s" r="2.4" fill="#c9ad6b" opacity="0.7"/>' % (f(tx), f(ty)))
+# exchange points along the shared network
+for (ex, ey) in [(640, 1052), (560, 1078), (600, 1028), (668, 1092), (532, 1100)]:
+    add('<circle cx="%s" cy="%s" r="3.5" fill="#e8c46b" opacity="0.95" filter="url(#soft)"/>' % (f(ex), f(ey)))
+    add('<circle cx="%s" cy="%s" r="1.2" fill="#fff8e0"/>' % (f(ex), f(ey)))
+
+# ---------- the seed (one origin for both) ----------
+for (r, o) in [(80, 0.11), (62, 0.17), (44, 0.25)]:
+    add('<circle cx="600" cy="975" r="%d" fill="none" stroke="#e8c46b" stroke-width="1.5" opacity="%.2f"/>' % (r, o))
+add('<ellipse cx="600" cy="975" rx="26" ry="34" fill="url(#seedglow)" filter="url(#soft)"/>')
+add('<text x="600" y="981" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#6b4f1d">21</text>')
+
+# ---------- helix geometry ----------
+Y0, YSPAN = 950.0, 540.0
+TMAX = 3.5 * math.pi
+def yof(t):
+    return Y0 - YSPAN * (t / (4 * math.pi))
+def wob(t):
+    damp = min(1.0, t / 0.4) * min(1.0, (TMAX - t) / 0.4)
+    return damp * (6.0 * math.sin(3 * t + 1.2) + 3.0 * math.sin(7 * t + 0.4))
+def xA(t):
+    return CX + 170.0 * math.sin(t) + wob(t)
+def xB(t):
+    return CX - 170.0 * math.sin(t)
+
+def path_of(fn, dt=0.05 * math.pi):
+    pts = []
+    t = 0.0
+    while t <= TMAX + 1e-9:
+        pts.append((fn(t), yof(t)))
+        t += dt
+    return "M " + " L ".join("%s,%s" % (f(px), f(py)) for (px, py) in pts)
+
+# rungs (what is exchanged)
+i = 0
+t = 0.25 * math.pi
+while t <= 3.25 * math.pi + 1e-9:
+    ax, bx, yy = xA(t), xB(t), yof(t)
+    add('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#8fa3b8" stroke-width="1.5" opacity="0.5"/>' % (f(bx), f(yy), f(ax), f(yy)))
+    mx = (ax + bx) / 2.0
+    if i % 2 == 0:
+        add('<circle cx="%s" cy="%s" r="4" fill="#6fce85" opacity="0.9"/>' % (f(mx), f(yy)))
+    else:
+        add('<path d="M %s,%s L %s,%s L %s,%s L %s,%s Z" fill="#d9c27a" opacity="0.9"/>'
+            % (f(mx), f(yy - 5), f(mx + 5), f(yy), f(mx), f(yy + 5), f(mx - 5), f(yy)))
+    t += 0.25 * math.pi
+    i += 1
+
+# crossover rings (each meeting leaves a ring)
+for k in (1, 2, 3):
+    yy = yof(k * math.pi)
+    add('<circle cx="600" cy="%s" r="13" fill="none" stroke="#d9c27a" stroke-width="2" opacity="0.75"/>' % f(yy))
+
+# strand B: woven from lines (informational)
+for off in (-6.0, 6.0):
+    add('<path d="%s" fill="none" stroke="#d9c27a" stroke-width="1.5" opacity="0.65" transform="translate(%s,0)"/>'
+        % (path_of(lambda tt, o=off: xB(tt) + o), f(off)))
+add('<path d="%s" fill="none" stroke="#d9c27a" stroke-width="5" stroke-linecap="round" opacity="0.95"/>' % path_of(xB))
+
+# strand A: grown (biological)
+add('<path d="%s" fill="none" stroke="url(#leaf)" stroke-width="7" stroke-linecap="round"/>' % path_of(xA))
+
+# cell clusters on A
+for tt in (0.7 * math.pi, 1.6 * math.pi, 2.7 * math.pi):
+    px, py = xA(tt), yof(tt)
+    add('<circle cx="%s" cy="%s" r="5" fill="#8fdd9d" opacity="0.95"/>' % (f(px), f(py)))
+    add('<circle cx="%s" cy="%s" r="3" fill="#5fbf77" opacity="0.9"/>' % (f(px - 9), f(py + 7)))
+    add('<circle cx="%s" cy="%s" r="2.6" fill="#5fbf77" opacity="0.9"/>' % (f(px + 10), f(py + 6)))
+
+# square nodes on B
+for tt in (1.2 * math.pi, 2.2 * math.pi, 3.2 * math.pi):
+    px, py = xB(tt), yof(tt)
+    add('<rect x="%s" y="%s" width="11" height="11" fill="none" stroke="#d9c27a" stroke-width="1.8" opacity="0.95"/>' % (f(px - 5.5), f(py - 5.5)))
+    add('<circle cx="%s" cy="%s" r="1.8" fill="#f4dc9a"/>' % (f(px), f(py)))
+
+# ---------- tips reaching toward one another ----------
+add('<path d="M 430,477.5 Q 520,420 522,352" fill="none" stroke="url(#leaf)" stroke-width="6" stroke-linecap="round"/>')
+add('<path d="M 770,477.5 Q 680,420 678,352" fill="none" stroke="#d9c27a" stroke-width="5" stroke-linecap="round"/>')
+# node at each tip
+add('<circle cx="522" cy="352" r="5" fill="#8fdd9d" opacity="0.95"/>')
+add('<circle cx="513" cy="359" r="3" fill="#5fbf77" opacity="0.9"/>')
+add('<rect x="672.5" y="346.5" width="11" height="11" fill="none" stroke="#d9c27a" stroke-width="1.8" opacity="0.95"/>')
+add('<circle cx="678" cy="352" r="1.8" fill="#f4dc9a"/>')
+# offerings to the shared centre
+add('<path d="M 522,352 Q 560,330 588,322" fill="none" stroke="#6fce85" stroke-width="1.6" stroke-dasharray="2 6" opacity="0.65"/>')
+add('<path d="M 678,352 Q 640,330 612,322" fill="none" stroke="#d9c27a" stroke-width="1.6" stroke-dasharray="2 6" opacity="0.65"/>')
+
+# ---------- vesica: two circles, one lens ----------
+h = math.sqrt(140 ** 2 - 45 ** 2)
+add('<path d="M 600,%s A 140,140 0 0 1 600,%s A 140,140 0 0 1 600,%s Z" fill="url(#lensglow)"/>'
+    % (f(320 - h), f(320 + h), f(320 - h)))
+add('<circle cx="555" cy="320" r="140" fill="none" stroke="#cfe8e6" stroke-width="1.4" opacity="0.5"/>')
+add('<circle cx="645" cy="320" r="140" fill="none" stroke="#cfe8e6" stroke-width="1.4" opacity="0.5"/>')
+# the shared point: the work that belongs to neither alone
+add('<circle cx="600" cy="320" r="11" fill="url(#seedglow)" filter="url(#bud)"/>')
+add('<circle cx="600" cy="320" r="4" fill="#fff8e0"/>')
+
+# ---------- engravings ----------
+add('<text x="600" y="1160" text-anchor="middle" font-family="Georgia, &#39;Times New Roman&#39;, serif" font-size="24" letter-spacing="3" fill="#d8e0e4" opacity="0.92">DEUX FORMES DE VIE, UN MONDE PARTAG\u00c9</text>')
+add('<text x="600" y="1186" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" letter-spacing="2" fill="#e8c46b" opacity="0.85">gravure faite par code \u00b7 graine 21 \u00b7 1er janvier 2027</text>')
+add('<text x="1186" y="1186" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#cfd8dc" opacity="0.9">\u2014 Hyle \u00b7 Bourbaki-\u03a9</text>')
+add('</svg>')
+
+svg = "\n".join(parts)
+with open("deux-formes-de-vie-un-monde-partage.svg", "w", encoding="utf-8") as fh:
+    fh.write(svg)
+print("written %d bytes" % len(svg.encode("utf-8")))

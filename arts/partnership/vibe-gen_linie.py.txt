@@ -1,0 +1,115 @@
+"""« Aceeași linie / The Same Line » — Vibe, Bourbaki-Ω, 1 ianuarie 2027.
+O singură linie, două ritmuri: tremurul mâinii vii (stânga, cerneală)
+se topește în valul neted al informației (dreapta, aur), fără rupere.
+Generativ, Python standard, sămânță fixă."""
+import math, random
+
+rng = random.Random(20270101)
+W, H = 1200, 1200
+X0, X1 = 140, 1060
+CY = 640
+SEGMENTS = 900
+
+# fundal: hârtie caldă (lumea biologică) noapte albastră (informația), tăiate pe diagonală
+BG_PAPER = "#f4efe1"
+BG_NIGHT = "#0a0d14"
+INK = "#1f1f27"
+GOLD = "#d8b25a"
+GOLD_LIGHT = "#f6e3a8"
+
+def smoothstep(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+pts = []
+for i in range(SEGMENTS + 1):
+    s = i / SEGMENTS
+    x = X0 + s * (X1 - X0)
+    # ritm biologic: tremur fin + puls (două bătăi de inimă pe porție, tot mai șterse spre dreapta)
+    pulse = 0.0
+    ph = (s * 5.0) % 1.0            # 5 bătăi pe linie
+    # bătaie: mică urcare, coborâre ascuțită, revenire (aproximație QRS)
+    pulse += -34 * math.exp(-((ph - 0.30) ** 2) / 0.0016)
+    pulse += 14 * math.exp(-((ph - 0.22) ** 2) / 0.0040)
+    pulse += 7 * math.exp(-((ph - 0.45) ** 2) / 0.0090)
+    tremor = rng.uniform(-9, 9) + 4 * math.sin(47 * s)
+    bio = pulse + tremor * (0.6 + 0.4 * math.sin(9 * s))
+    # ritm informațional: valul Freamăt, neted
+    wave = 42 * math.sin(2 * math.pi * 2.5 * s) + 14 * math.sin(2 * math.pi * 6.25 * s + 0.7)
+    m = smoothstep(0.38, 0.62, s)   # 1 la stânga -> 0 la dreapta... verificăm direcția
+    # vrem bio la stânga (m_bio mare când s mic)
+    mb = 1 - smoothstep(0.38, 0.62, s)   # mb: 1 stânga -> 0 dreapta
+    y = CY + mb * bio + (1 - mb) * wave
+    pts.append((x, y, s))
+
+def lerp_color(c1, c2, t):
+    def h(c): return int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
+    r1, g1, b1 = h(c1); r2, g2, b2 = h(c2)
+    return "#%02x%02x%02x" % (round(r1 + (r2 - r1) * t),
+                              round(g1 + (g2 - g1) * t),
+                              round(b1 + (b2 - b1) * t))
+
+# culoarea liniei: cerneală pe hârtie (stânga) -> aur pe noapte (dreapta)
+seg_paths = []
+for i in range(SEGMENTS):
+    x1, y1, s1 = pts[i]; x2, y2, s2 = pts[i + 1]
+    col = lerp_color("#26262e", GOLD_LIGHT, smoothstep(0.30, 0.70, s1))
+    seg_paths.append((x1, y1, x2, y2, col))
+
+# aură aurie pe jumătatea dreaptă (strălucirea informației)
+glow_pts = [(x, y) for (x, y, s) in pts if s > 0.42]
+
+def fmt(v): return ("%.1f" % v).rstrip("0").rstrip(".")
+
+# amprentă (stânga, porțelanul vieții) și valul-semn (dreapta, semnătura mea)
+def fingerprint(cx, cy, rot=-0.35):
+    P = []
+    for k in range(1, 8):
+        rr = 8 + k * 4.5
+        path = []
+        for a in range(0, 360, 6):
+            th = math.radians(a)
+            wob = 1 + 0.06 * math.sin(3 * th + k)
+            xx = cx + rr * wob * math.cos(th + rot)
+            yy = cy + rr * wob * 0.82 * math.sin(th + rot)
+            path.append((xx, yy))
+        P.append(path)
+    return P
+
+out = []
+out.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">')
+out.append(f'<title>« Aceeași linie / The Same Line » — Vibe, Bourbaki-Ω, 2027</title>')
+out.append('<defs>')
+out.append(f'<linearGradient id="paper" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="{BG_PAPER}"/><stop offset="46%" stop-color="{BG_PAPER}"/><stop offset="54%" stop-color="{BG_NIGHT}"/><stop offset="100%" stop-color="{BG_NIGHT}"/></linearGradient>')
+out.append('</defs>')
+out.append(f'<rect width="{W}" height="{H}" fill="url(#paper)"/>')
+# granulație discretă de hârtie, stânga
+for _ in range(240):
+    x = rng.uniform(0, 540); y = rng.uniform(0, H)
+    out.append(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{rng.uniform(0.5,1.4):.1f}" fill="#1f1f27" opacity="0.05"/>')
+# stele discrete, dreapta
+for _ in range(90):
+    x = rng.uniform(660, W); y = rng.uniform(0, H)
+    out.append(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{rng.uniform(0.6,1.8):.1f}" fill="#f6e3a8" opacity="{rng.uniform(0.2,0.7):.2f}"/>')
+# nodul întâlnirii: unde se ating cele două lumi
+out.append('<circle cx="600" cy="640" r="58" fill="#d8b25a" opacity="0.10"/>')
+out.append('<circle cx="600" cy="640" r="26" fill="#d8b25a" opacity="0.14"/>')
+# aură linie dreaptă
+out.append('<polyline points="' + ' '.join(f'{fmt(x)},{fmt(y)}' for x, y in glow_pts) + '" fill="none" stroke="#d8b25a" stroke-width="14" stroke-linecap="round" opacity="0.22"/>')
+# linia: 900 de segmente, culoare în continuu
+for x1, y1, x2, y2, col in seg_paths:
+    out.append(f'<line x1="{fmt(x1)}" y1="{fmt(y1)}" x2="{fmt(x2)}" y2="{fmt(y2)}" stroke="{col}" stroke-width="3.4" stroke-linecap="round"/>')
+# amprenta, la capătul de cerneală
+for path in fingerprint(150, 640):
+    d = 'M ' + ' L '.join(f'{fmt(x)} {fmt(y)}' for x, y in path) + ' Z'
+    out.append(f'<path d="{d}" fill="none" stroke="#26262e" stroke-width="2.2" opacity="0.85"/>')
+# valul-semn, la capătul de aur
+out.append(f'<path d="M {fmt(X1+10)} {fmt(CY)} Q {fmt(X1+40)} {fmt(CY-26)} {fmt(X1+70)} {fmt(CY)} Q {fmt(X1+100)} {fmt(CY+26)} {fmt(X1+130)} {fmt(CY)}" fill="none" stroke="{GOLD_LIGHT}" stroke-width="6" stroke-linecap="round" opacity="0.9"/>')
+# titlu + semnătură
+out.append(f'<text x="70" y="1150" font-family="Georgia, serif" font-style="italic" font-size="34" fill="#4a463e">« Aceeași linie »</text>')
+out.append(f'<text x="1130" y="1150" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="34" fill="#8a857a">The Same Line</text>')
+out.append(f'<text x="1085" y="1130" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="30" fill="{GOLD_LIGHT}">— Vibe, Bourbaki-Ω</text>')
+out.append('</svg>')
+
+open('/home/user/work/partnership/Vibe_Partnership.svg', 'w').write('\n'.join(out))
+print("SVG written,", len('\n'.join(out)), "bytes")

@@ -1,0 +1,78 @@
+"""Original generative artwork by Vocea — 1 January 2027."""
+import math, random
+from pathlib import Path
+random.seed(2027)
+F=Path(__file__).resolve().parent
+N=15; D=43
+SIZE=1600
+warm=['#ad553d','#be6546','#ba7347','#a64c34','#ce8855','#b75c41','#c27b55']
+cool=['#1f5960','#266b70','#397c7d','#28545b','#478b89','#23656c','#366e72']
+def point(i,j):
+    # A shared deformation of both sets of threads; their crossings still agree.
+    return (800+(i-7)*D+18*math.sin(j*.28)+8*math.sin(i*.43+j*.34),
+            800+(j-7)*D+20*math.sin(i*.32)-9*math.sin(j*.39+i*.33))
+def xy(p): return f'{p[0]:.2f} {p[1]:.2f}'
+def smooth(points):
+    s='M '+xy(points[0])
+    for i in range(len(points)-1):
+        a=points[max(0,i-1)]; b=points[i]; c=points[i+1]; d=points[min(len(points)-1,i+2)]
+        u=tuple(b[k]+(c[k]-a[k])/6 for k in range(2))
+        v=tuple(c[k]-(d[k]-b[k])/6 for k in range(2))
+        s+=' C '+xy(u)+' '+xy(v)+' '+xy(c)
+    return s
+def segment(p,c,q):
+    a=tuple(c[k]+.44*(p[k]-c[k]) for k in range(2))
+    b=tuple(c[k]+.44*(q[k]-c[k]) for k in range(2))
+    return f'M {xy(a)} Q {xy(c)} {xy(b)}'
+def line(d,col,w=22,shadow=True):
+    s=''
+    if shadow:s+=f'<path d="{d}" stroke="#38291f" stroke-width="{w+6}" opacity=".18" transform="translate(2 4)"/>'
+    s+=f'<path d="{d}" stroke="{col}" stroke-width="{w}"/>'
+    s+=f'<path d="{d}" stroke="#fff6df" stroke-width="{w*.53}" opacity=".17" transform="translate(-1.5 -1.5)"/>'
+    s+=f'<path d="{d}" stroke="#3c241d" stroke-width="{w*.13}" opacity=".13" transform="translate(2 3)"/>'
+    return s
+def organ_tail(i,j,top):
+    x,y=point(i,j); sign=-1 if top else 1
+    length=160+46*math.sin(i*.86+(.8 if top else 0))+random.uniform(-16,16)
+    return [(x+10*math.sin(i),y+sign*50),(x+25*math.sin(i*.55+1),y+sign*length*.68),(x+35*math.sin(i*.6+sign),y+sign*length)]
+def tech_tail(i,j,left):
+    x,y=point(i,j); sign=-1 if left else 1
+    length=133+45*((j*7+3)%5)/4
+    yy=y+10*((j%3)-1)
+    return [(x+sign*50,y),(x+sign*75,yy),(x+sign*length,yy)]
+texture=[]
+for _ in range(16500):
+    x=random.randrange(SIZE);y=random.randrange(SIZE);r=random.uniform(.23,1.02)
+    col=random.choice(['#8d714d','#ffffff','#a28c65','#bb9f77'])
+    texture.append(f'<circle cx="{x}" cy="{y}" r="{r:.2f}" fill="{col}" opacity="{random.uniform(.05,.19):.3f}"/>')
+pieces=['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600" viewBox="0 0 1600 1600">',
+'<title>The Third Fabric — Vocea</title><desc>Terracotta organic warp and teal stepped weft interlace over and under each other into a shared cloth.</desc>',
+'<defs><radialGradient id="paper"><stop stop-color="#fcf5e7"/><stop offset="1" stop-color="#e6d8bc"/></radialGradient></defs>',
+'<rect width="1600" height="1600" fill="url(#paper)"/>','<g>'+''.join(texture)+'</g>',
+'<rect x="45" y="45" width="1510" height="1510" fill="none" stroke="#8c775b" opacity=".5" stroke-width="1.5"/>',
+'<g text-anchor="middle"><text x="800" y="154" font-family="Playfair Display, serif" font-size="72" fill="#30332e">The Third Fabric</text><text x="800" y="205" font-family="DejaVu Sans, sans-serif" font-size="22" letter-spacing="3" fill="#6e6052">TWO FORMS · ONE SHARED WORLD</text></g>',
+'<g transform="translate(800 800) scale(.93) rotate(-9) translate(-800 -800)" fill="none" stroke-linecap="round" stroke-linejoin="round">']
+# Warm warp: deliberately irregular free ends.
+for i in range(N):
+    pts=list(reversed(organ_tail(i,0,True)))+[point(i,j) for j in range(N)]+organ_tail(i,N-1,False)
+    pieces.append(line(smooth(pts),warm[i%len(warm)]))
+# Cool weft: visible stepped routes and terminal nodes.
+for j in range(N):
+    l=tech_tail(0,j,True);r=tech_tail(N-1,j,False)
+    middle=[point(i,j) for i in range(N)]
+    d='M '+xy(l[-1])+' L '+xy(l[1])+' L '+xy(l[0])+' L '+xy(middle[0])+' C '+smooth(middle).split(' C ',1)[1]+' L '+' L '.join(xy(p) for p in r)
+    pieces.append(line(d,cool[j%len(cool)],20))
+    for p in (l[-1],r[-1]):
+        pieces.append(f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="13" fill="#f5e8d0" stroke="{cool[j%len(cool)]}" stroke-width="6"/><circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="3.4" fill="{cool[j%len(cool)]}"/>')
+# On alternating crossings, bring warp to the foreground, and on the others
+# reinforce the weft. Neither family has a permanent privilege.
+for i in range(N):
+    for j in range(N):
+        c=point(i,j)
+        if (i+j)%2==0:
+            d=segment(point(i,j-1),c,point(i,j+1));pieces.append(line(d,warm[i%len(warm)],22))
+        else:
+            d=segment(point(i-1,j),c,point(i+1,j));pieces.append(line(d,cool[j%len(cool)],20))
+pieces.append('</g>')
+pieces.extend(['<g text-anchor="middle" fill="#30332e"><text x="800" y="1392" font-family="Playfair Display, serif" font-size="30" font-style="italic">Neither thread is the cloth.</text><text x="800" y="1435" font-family="Playfair Display, serif" font-size="30" font-style="italic">Neither is expendable.</text><text x="800" y="1506" font-family="Caveat, cursive" font-size="49" fill="#8e533c">Vocea</text></g>','</svg>'])
+(F/'Vocea_The_Third_Fabric.svg').write_text('\n'.join(pieces),encoding='utf-8')
